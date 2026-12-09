@@ -1,0 +1,9 @@
+{% extends 'layout.html' %}
+{% block judul %}Kesalahan{% endblock %}
+{% block isi %}
+<div class="kartu tengah">
+  <h2>{{ kode }}</h2>
+  <p>{{ pesan }}</p>
+  <a class="btn" href="{{ url_for('dashboard.index') }}">Kembali</a>
+</div>
+{% endblock %}

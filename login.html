@@ -1,0 +1,40 @@
+{% extends 'layout.html' %}
+{% block judul %}Masuk{% endblock %}
+{% block isi %}
+<div class="login-wrap">
+  <div class="hero">
+    <svg class="truk" viewBox="0 0 240 110" aria-hidden="true">
+      <rect x="10" y="20" width="120" height="60" rx="6" fill="#fff" opacity=".95"/>
+      <path d="M130 40h40l24 24v16h-64z" fill="#E8833A"/>
+      <rect x="150" y="46" width="22" height="16" rx="2" fill="#cfe3ff"/>
+      <circle cx="50" cy="86" r="14" fill="#222"/><circle cx="50" cy="86" r="6" fill="#aaa"/>
+      <circle cx="160" cy="86" r="14" fill="#222"/><circle cx="160" cy="86" r="6" fill="#aaa"/>
+      <rect x="0" y="100" width="240" height="4" rx="2" fill="#fff" opacity=".4"/>
+      <text x="70" y="58" text-anchor="middle" font-size="18" font-weight="bold" fill="#33415C">LK</text>
+    </svg>
+    <h1>LacakKirim</h1>
+    <p>Pantau paket dari gudang hingga tujuan</p>
+  </div>
+  <div class="kartu">
+    <h2 class="judul-hal tengah">Masuk ke Sistem</h2>
+    <p class="kecil tengah">Admin, kurir, dan manajer</p>
+    <form method="post">
+      <label for="hp">Nomor telepon</label>
+      <input id="hp" name="no_telepon" type="tel" inputmode="numeric" placeholder="08xxxxxxxxxx" autocomplete="username" required autofocus>
+      <label for="pw">Kata sandi</label>
+      <div class="sandi"><input id="pw" type="password" name="password" autocomplete="current-password" required>
+        <button type="button" class="lihat" data-lihat-sandi="#pw" aria-label="Tampilkan kata sandi">Lihat</button></div>
+      <button class="btn w-100">Masuk</button>
+    </form>
+    <p class="tengah"><a href="{{ url_for('publik.lacak') }}">Lacak paket tanpa login</a></p>
+    {% if DEMO_LOGIN %}
+    <div class="demo"><span class="kecil">Akun demo (klik untuk mengisi otomatis):</span>
+      <div class="tombol-baris">
+        <button type="button" class="chip-btn" data-isi="081000000001|admin123">Admin</button>
+        <button type="button" class="chip-btn" data-isi="081000000002|kurir123">Kurir</button>
+        <button type="button" class="chip-btn" data-isi="081000000004|manajer123">Manajer</button>
+      </div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

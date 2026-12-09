@@ -1,0 +1,55 @@
+{% extends 'layout.html' %}
+{% block judul %}Dashboard{% endblock %}
+{% block isi %}
+<div class="judul-bar">
+  <div><h2 class="m-0">Halo, {{ sesi.nama.split()[0] }} 👋</h2><span class="kecil">Ringkasan pengiriman hari ini</span></div>
+  {% if sesi.peran == 'admin' %}<a class="btn aksen" href="{{ url_for('pengiriman.baru') }}">+ Pengiriman baru</a>{% endif %}
+</div>
+
+{% if r.telat %}
+<a class="peringatan" href="#terlambat">⏰ <b>{{ r.telat }} pengiriman</b> melewati estimasi dan perlu ditindaklanjuti. <u>Lihat</u></a>
+{% endif %}
+
+<div class="grid">
+  <a class="angka" href="{{ url_for('pengiriman.daftar') }}"><span class="ikon">📦</span>Total pengiriman<b>{{ r.total }}</b></a>
+  <a class="angka" href="{{ url_for('pengiriman.daftar', status='Dalam Perjalanan') }}"><span class="ikon">🚚</span>Dalam perjalanan<b>{{ r.jalan }}</b></a>
+  <a class="angka" href="{{ url_for('pengiriman.daftar', status='Terkirim') }}"><span class="ikon">✅</span>Terkirim<b>{{ r.kirim }}</b></a>
+  <a class="angka {{ 'bahaya' if r.telat }}" href="#terlambat"><span class="ikon">⏰</span>Terlambat<b class="telat">{{ r.telat }}</b></a>
+</div>
+
+<div class="judul-bar"><h3 class="m-0">Pengiriman terbaru</h3><a href="{{ url_for('pengiriman.daftar') }}">Lihat semua →</a></div>
+<div class="kartu tbl"><table class="resp">
+  <thead><tr><th>No. Resi</th><th>Penerima</th><th>Rute</th><th>Estimasi tiba</th><th>Kurir</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for p in terbaru %}{% set e = estimasi(p) %}
+  <tr>
+    <td data-label="No. Resi"><a href="{{ url_for('pengiriman.detail', resi=p.no_resi) }}">{{ p.no_resi }}</a></td>
+    <td data-label="Penerima">{{ p.nama_penerima }}</td>
+    <td data-label="Rute"><span>{{ rute_teks(p) }}{% if e %}<br><span class="kecil">{{ e.jarak|int }} km</span>{% endif %}</span></td>
+    <td data-label="Estimasi tiba">{{ e.tiba if e else '-' }}</td>
+    <td data-label="Kurir">{{ p.kurir or '-' }}</td>
+    <td data-label="Status"><span class="tag {{ p.status_terakhir.split()[0] }}">{{ p.status_terakhir }}</span></td>
+  </tr>
+  {% else %}<tr><td colspan="6"><div class="kosong"><span>📭</span><p>Belum ada pengiriman.</p>
+    {% if sesi.peran == 'admin' %}<a class="btn aksen" href="{{ url_for('pengiriman.baru') }}">Buat pengiriman pertama</a>{% endif %}</div></td></tr>{% endfor %}
+  </tbody>
+</table></div>
+
+{% if tertunda %}
+<div class="judul-bar" id="terlambat"><h3 class="m-0 telat">⏰ Perlu perhatian: melewati estimasi</h3></div>
+<div class="kartu tbl"><table class="resp">
+  <thead><tr><th>No. Resi</th><th>Penerima</th><th>Status</th><th>Umur (hari)</th><th>Estimasi</th></tr></thead>
+  <tbody>
+  {% for p in tertunda %}
+  <tr>
+    <td data-label="No. Resi"><a href="{{ url_for('pengiriman.detail', resi=p.no_resi) }}">{{ p.no_resi }}</a></td>
+    <td data-label="Penerima">{{ p.nama_penerima }}</td>
+    <td data-label="Status"><span class="tag {{ p.status_terakhir.split()[0] }}">{{ p.status_terakhir }}</span></td>
+    <td data-label="Umur (hari)">{{ hitung_hari(p.tgl_dibuat) }}</td>
+    <td data-label="Estimasi">{{ (p.estimasi_hari ~ ' hari') if p.estimasi_hari else '-' }}</td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+{% endblock %}

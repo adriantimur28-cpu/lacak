@@ -1,0 +1,53 @@
+{% extends 'layout.html' %}
+{% block judul %}Form Pengiriman{% endblock %}
+{% block isi %}
+<a class="kembali" href="{{ url_for('pengiriman.daftar') }}">← Daftar pengiriman</a>
+<h2>{{ 'Tambah Pengiriman' if baru else 'Ubah Pengiriman ' ~ resi }}</h2>
+<p class="kecil">Kolom bertanda <b>*</b> wajib diisi. Estimasi tiba dihitung otomatis dari kota dan layanan.</p>
+<div class="kartu kartu-form">
+  <form method="post">
+    <label>Nama pengirim *</label><input name="nama_pengirim" value="{{ d.nama_pengirim or '' }}" required>
+    <label>Nama penerima *</label><input name="nama_penerima" value="{{ d.nama_penerima or '' }}" required>
+    <label>No. HP penerima (WhatsApp)</label>
+    <input name="no_hp_penerima" type="tel" inputmode="numeric" placeholder="08xxxxxxxxxx (opsional)" value="{{ d.no_hp_penerima or '' }}">
+    <label>Alamat tujuan *</label><textarea name="alamat_tujuan" rows="2" required>{{ d.alamat_tujuan or '' }}</textarea>
+    <label>Deskripsi barang *</label><input name="deskripsi_barang" value="{{ d.deskripsi_barang or '' }}" required>
+
+    <div class="baris">
+      <div><label>Kota asal *</label>
+        <select name="kota_asal" id="kota_asal" required><option value="">- pilih kota -</option>
+          {% for pulau, daftar in kota.items() %}<optgroup label="{{ pulau }}">
+            {% for k in daftar %}<option {{ 'selected' if d.kota_asal == k }}>{{ k }}</option>{% endfor %}
+          </optgroup>{% endfor %}
+        </select></div>
+      <div><label>Kota tujuan *</label>
+        <select name="kota_tujuan" id="kota_tujuan" required><option value="">- pilih kota -</option>
+          {% for pulau, daftar in kota.items() %}<optgroup label="{{ pulau }}">
+            {% for k in daftar %}<option {{ 'selected' if d.kota_tujuan == k }}>{{ k }}</option>{% endfor %}
+          </optgroup>{% endfor %}
+        </select></div>
+      <div><label>Layanan</label>
+        <select name="layanan" id="layanan">
+          {% for l in layanan_list %}<option {{ 'selected' if d.layanan == l }}>{{ l }}</option>{% endfor %}
+        </select></div>
+    </div>
+    <div class="estimasi-form" id="estimasi" data-url="{{ url_for('pengiriman.estimasi') }}" data-dibuat="{{ dibuat }}">
+      Pilih kota asal dan tujuan untuk melihat jarak dan estimasi.
+    </div>
+
+    <div class="baris">
+      <div><label>Berat (kg)</label><input name="berat_kg" value="{{ d.berat_kg or '' }}" inputmode="decimal"></div>
+      <div><label>Kurir</label>
+        <select name="id_kurir"><option value="">- belum ditugaskan -</option>
+          {% for k in kurir %}<option value="{{ k.id_pengguna }}" {{ 'selected' if d.id_kurir|string == k.id_pengguna|string }}>{{ k.nama }}</option>{% endfor %}
+        </select></div>
+      {% if baru %}<div><label>Lokasi awal</label><input name="lokasi_awal" placeholder="Kosong = kota asal" value="{{ d.lokasi_awal or '' }}"></div>{% endif %}
+    </div>
+    <div class="tombol-baris">
+      <button class="btn">Simpan</button>
+      <a class="btn o" href="{{ url_for('pengiriman.daftar') }}">Batal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block skrip %}<script src="{{ url_for('static', filename='js/form_pengiriman.js') }}"></script>{% endblock %}

@@ -1,0 +1,37 @@
+{% extends 'layout.html' %}
+{% block judul %}Laporan{% endblock %}
+{% block isi %}
+<h2>Laporan Pengiriman</h2>
+<div class="kartu noprint">
+  <form class="baris" method="get">
+    <div><label>Dari tanggal</label><input type="date" name="dari" value="{{ dari }}"></div>
+    <div><label>Sampai tanggal</label><input type="date" name="sampai" value="{{ sampai }}"></div>
+    <div><button class="btn w-100 mb-10">Tampilkan</button></div>
+    <div><button type="button" class="btn o w-100 mb-10" onclick="window.print()">Cetak</button></div>
+  </form>
+</div>
+<div class="grid">
+  {% for s, n in rekap.items() %}<div class="angka">{{ s }}<b>{{ n }}</b></div>{% endfor %}
+</div>
+<div class="grid">
+  <div class="angka"><span class="ikon">🛣️</span>Total jarak<b>{{ total_km|int }} km</b></div>
+  <div class="angka"><span class="ikon">⏱️</span>Rata-rata estimasi<b>{{ (rata_hari ~ ' hari') if rata_hari else '-' }}</b></div>
+</div>
+<div class="kartu"><p class="m-0">Jumlah pengiriman pada periode: <b>{{ rows|length }}</b> &bull; Terlambat: <b class="telat">{{ telat|length }}</b></p></div>
+<div class="kartu tbl"><table class="resp">
+  <thead><tr><th>Tanggal</th><th>No. Resi</th><th>Penerima</th><th>Rute</th><th>Jarak</th><th>Kurir</th><th>Status</th></tr></thead>
+  <tbody>
+  {% for p in rows %}
+  <tr>
+    <td data-label="Tanggal">{{ p.tgl_dibuat[:10] }}</td>
+    <td data-label="No. Resi">{{ p.no_resi }}</td>
+    <td data-label="Penerima">{{ p.nama_penerima }}</td>
+    <td data-label="Rute">{{ rute_teks(p) }}</td>
+    <td data-label="Jarak">{{ (p.jarak_km|int ~ ' km') if p.jarak_km is not none else '-' }}</td>
+    <td data-label="Kurir">{{ p.kurir or '-' }}</td>
+    <td data-label="Status">{{ p.status_terakhir }}{% if p.no_resi in telat %} <span class="telat">(terlambat)</span>{% endif %}</td>
+  </tr>
+  {% else %}<tr><td colspan="7">Tidak ada data pada periode ini.</td></tr>{% endfor %}
+  </tbody>
+</table></div>
+{% endblock %}

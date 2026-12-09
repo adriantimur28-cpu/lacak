@@ -1,0 +1,24 @@
+{% extends 'layout.html' %}
+{% block judul %}Tugas Kurir{% endblock %}
+{% block isi %}
+{% set aktif = daftar|rejectattr('status_terakhir', 'equalto', 'Terkirim')|list %}
+{% set selesai = daftar|selectattr('status_terakhir', 'equalto', 'Terkirim')|list %}
+<div class="judul-bar"><div><h2 class="m-0">Tugas Saya</h2>
+  <span class="kecil">{{ aktif|length }} tugas aktif &bull; {{ selesai|length }} selesai</span></div></div>
+
+{% macro kartu_tugas(p) %}{% set e = estimasi(p) %}
+<article class="tugas {{ 'selesai' if p.status_terakhir == 'Terkirim' }}">
+  <div class="tugas-atas"><a class="resi" href="{{ url_for('pengiriman.detail', resi=p.no_resi) }}">{{ p.no_resi }}</a>
+    <span class="tag {{ p.status_terakhir.split()[0] }}">{{ p.status_terakhir }}</span></div>
+  <p class="penerima"><b>{{ p.nama_penerima }}</b><br><span class="kecil">{{ p.alamat_tujuan }}</span></p>
+  <p class="kecil">{{ rute_teks(p) }}{% if e %} &bull; {{ e.jarak|int }} km &bull; tiba ± {{ e.tiba }}{% if not e.selesai and e.sisa < 0 %} <b class="telat">(terlambat {{ -e.sisa }} hari)</b>{% endif %}{% endif %}</p>
+  {% if p.status_terakhir != 'Terkirim' %}
+  <a class="btn aksen w-100" href="{{ url_for('pengiriman.ubah_status', resi=p.no_resi) }}">Perbarui: {{ status_berikut(p.status_terakhir) }} →</a>
+  {% endif %}
+</article>
+{% endmacro %}
+
+{% for p in aktif %}{{ kartu_tugas(p) }}{% else %}
+<div class="kartu kosong"><span>🎉</span><p>Tidak ada tugas aktif. Kerja bagus!</p></div>{% endfor %}
+{% if selesai %}<h3 class="sub">Selesai</h3>{% for p in selesai %}{{ kartu_tugas(p) }}{% endfor %}{% endif %}
+{% endblock %}

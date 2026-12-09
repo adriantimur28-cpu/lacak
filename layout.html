@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#33415C">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>{% block judul %}LacakKirim{% endblock %} - LacakKirim</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<a class="lompat" href="#isi">Lewati ke konten</a>
+{% set bp = request.blueprint %}
+<header class="atas">
+  <a class="merek" href="{{ url_for('publik.lacak') }}"><span>🚚</span> LacakKirim</a>
+  <nav class="menu">
+    <a class="{{ 'aktif' if bp == 'publik' }}" href="{{ url_for('publik.lacak') }}"><i>🔍</i><span>Lacak</span></a>
+    {% if sesi.uid %}
+      <a class="{{ 'aktif' if bp == 'dashboard' }}" href="{{ url_for('dashboard.index') }}"><i>🏠</i><span>{{ 'Tugas' if sesi.peran == 'kurir' else 'Beranda' }}</span></a>
+      {% if sesi.peran in ('admin','manajer') %}
+        <a class="{{ 'aktif' if bp == 'pengiriman' }}" href="{{ url_for('pengiriman.daftar') }}"><i>📦</i><span>Pengiriman</span></a>
+        <a class="{{ 'aktif' if bp == 'laporan' }}" href="{{ url_for('laporan.index') }}"><i>📈</i><span>Laporan</span></a>
+      {% endif %}
+      {% if sesi.peran == 'admin' %}
+        <a class="{{ 'aktif' if bp == 'akun' }}" href="{{ url_for('akun.index') }}"><i>👤</i><span>Akun</span></a>
+      {% endif %}
+    {% else %}
+      <a class="{{ 'aktif' if bp == 'auth' }}" href="{{ url_for('auth.login') }}"><i>🔑</i><span>Masuk</span></a>
+    {% endif %}
+  </nav>
+  <div class="pengguna">
+    {% if sesi.uid %}<span class="nama">{{ sesi.nama }}</span><a class="btn-kecil" href="{{ url_for('auth.keluar') }}">Keluar</a>{% endif %}
+  </div>
+</header>
+<main id="isi" tabindex="-1">
+  {% with m = get_flashed_messages(with_categories=true) %}
+    {% for k, t in m %}<div class="pesan {{ k }}" role="{{ 'alert' if k == 'err' else 'status' }}" data-{{ 'tetap' if k == 'err' else 'hilang' }}>
+      <span class="pesan-ikon" aria-hidden="true">{{ '⚠️' if k == 'err' else '✅' }}</span><span class="pesan-teks">{{ t }}</span>
+      <button type="button" class="pesan-tutup" aria-label="Tutup pesan">×</button></div>{% endfor %}
+  {% endwith %}
+  {% block isi %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='js/ux.js') }}"></script>
+{% block skrip %}{% endblock %}
+</body>
+</html>

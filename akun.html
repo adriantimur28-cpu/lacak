@@ -1,0 +1,38 @@
+{% extends 'layout.html' %}
+{% block judul %}Akun{% endblock %}
+{% block isi %}
+<h2>Kelola Akun</h2>
+<div class="kartu tbl"><table class="resp">
+  <thead><tr><th>Nama</th><th>Telepon</th><th>Peran</th><th>Status</th><th>Aksi</th></tr></thead>
+  <tbody>
+  {% for u in rows %}
+  <tr>
+    <td data-label="Nama">{{ u.nama }}</td><td data-label="Telepon">{{ u.no_telepon }}</td>
+    <td data-label="Peran">{{ u.peran }}</td><td data-label="Status">{{ 'Aktif' if u.aktif else 'Nonaktif' }}</td>
+    <td class="aksi">
+      <form method="post" class="inline">
+        <input type="hidden" name="aksi" value="toggle"><input type="hidden" name="id" value="{{ u.id_pengguna }}">
+        <button class="btn o">{{ 'Nonaktifkan' if u.aktif else 'Aktifkan' }}</button>
+      </form>
+      <form method="post" class="inline-flex">
+        <input type="hidden" name="aksi" value="reset"><input type="hidden" name="id" value="{{ u.id_pengguna }}">
+        <input name="password" placeholder="sandi baru" class="input-sandi"><button class="btn o">Ganti</button>
+      </form>
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+
+<div class="kartu">
+  <h3 class="mt-0">Tambah akun</h3>
+  <form method="post" class="baris">
+    <input type="hidden" name="aksi" value="tambah">
+    <div><label>Nama</label><input name="nama" required></div>
+    <div><label>Telepon</label><input name="no_telepon" type="tel" required></div>
+    <div><label>Peran</label><select name="peran">{% for p in PERAN %}<option>{{ p }}</option>{% endfor %}</select></div>
+    <div><label>Kata sandi</label><input type="password" name="password" required></div>
+    <div><button class="btn w-100 mb-10">Tambah</button></div>
+  </form>
+</div>
+{% endblock %}

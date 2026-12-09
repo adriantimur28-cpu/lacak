@@ -1,0 +1,36 @@
+{% extends 'layout.html' %}
+{% block judul %}Lacak Paket{% endblock %}
+{% block isi %}
+{% from '_komponen.html' import rute_visual, stepper %}
+<div class="hero">
+  <h1>Lacak Pengiriman</h1>
+  <p>Masukkan nomor resi untuk melihat posisi paket</p>
+  <form method="post" class="cari">
+    <label class="sr" for="resi">Nomor resi</label>
+    <input id="resi" name="resi" value="{{ resi }}" placeholder="Contoh: LK-0001" autocapitalize="characters" autocomplete="off" autofocus>
+    <button class="btn">Lacak</button>
+  </form>
+</div>
+{% if data %}
+<div class="kartu">
+  <p class="mt-0">No. Resi <b>{{ data.no_resi }}</b> &nbsp;
+     <span class="tag {{ data.status_terakhir.split()[0] }}">{{ data.status_terakhir }}</span>
+     <button type="button" class="chip-btn kecil-btn" data-salin="{{ data.no_resi }}">Salin resi</button>
+     <button type="button" class="chip-btn kecil-btn" data-salin-url>Salin tautan</button></p>
+  <p class="kecil">Pengirim: {{ data.nama_pengirim }} &bull; Penerima: {{ data.nama_penerima }} &bull; Tujuan: {{ data.alamat_tujuan }}</p>
+</div>
+{{ stepper(persen, data.status_terakhir, ALUR) }}
+{{ rute_visual(est, persen) }}
+<div class="kartu">
+  <h3 class="mt-0">Riwayat status</h3>
+  <div class="garis">
+    {% for s in riwayat %}
+    <div class="t"><b>{{ s.status }}</b> &ndash; {{ s.lokasi }}<br>
+      <span class="kecil"><time>{{ s.waktu }}</time>{% if s.catatan %} &bull; {{ s.catatan }}{% endif %}</span></div>
+    {% endfor %}
+    {% if data.status_terakhir != 'Terkirim' %}<div class="kecil">Terkirim (menunggu)</div>{% endif %}
+  </div>
+  {% if bukti %}<p class="kecil">Diterima oleh: {{ bukti.nama_penerima_aktual or '-' }} pada {{ bukti.waktu_serah }}</p>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

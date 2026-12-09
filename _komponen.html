@@ -1,0 +1,43 @@
+{# Bilah rute: kota asal -> tujuan, posisi paket, jarak, estimasi. Pakai: {{ rute_visual(est, persen) }} #}
+{% macro rute_visual(est, persen) %}
+{% if est %}
+<div class="rute">
+  <div class="rute-kota">
+    <div><small>Asal</small>{{ est.asal or '-' }}</div>
+    <div><small>Tujuan</small>{{ est.tujuan or '-' }}</div>
+  </div>
+  <div class="rute-jalur">
+    <div class="rute-isi" style="width:{{ persen }}%"></div>
+    <span class="rute-penanda" style="left:{{ persen }}%">📦</span>
+  </div>
+  <div class="chip-baris">
+    <div class="chip">Jarak<b>{{ est.jarak|int }} km</b></div>
+    <div class="chip">Layanan<b>{{ est.layanan }}</b></div>
+    <div class="chip">Estimasi<b>{{ est.hari }} hari</b></div>
+    {% if est.selesai %}
+      <div class="chip ok">Status<b>Sudah diterima</b></div>
+    {% elif est.sisa < 0 %}
+      <div class="chip telat">Tiba ± {{ est.tiba }}<b>Terlambat {{ -est.sisa }} hari</b></div>
+    {% elif est.sisa == 0 %}
+      <div class="chip">Tiba ± {{ est.tiba }}<b>Hari ini</b></div>
+    {% else %}
+      <div class="chip">Tiba ± {{ est.tiba }}<b>{{ est.sisa }} hari lagi</b></div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+{% endmacro %}
+
+{# Langkah pengiriman: Diterima -> ... -> Terkirim. Pakai: {{ stepper(persen, status, ALUR) }} #}
+{% macro stepper(persen, status, alur) %}
+{% set idx = ((persen * (alur|length - 1)) / 100)|round|int %}
+<ol class="stepper" aria-label="Tahapan pengiriman">
+{% for s in alur %}
+  {% set selesai = loop.index0 < idx or (loop.index0 == idx and status == 'Terkirim') %}
+  <li class="{{ 'selesai' if selesai else ('kini' if loop.index0 == idx else '') }}"{% if loop.index0 == idx %} aria-current="step"{% endif %}>
+    <span class="bulat">{{ '✓' if selesai else loop.index }}</span><span class="nama">{{ s }}</span>
+  </li>
+{% endfor %}
+</ol>
+{% if status == 'Tertunda' %}<p class="info-tunda">⚠️ Pengiriman sedang tertunda. Petugas akan memperbarui status setelah kendala teratasi.</p>{% endif %}
+{% endmacro %}
