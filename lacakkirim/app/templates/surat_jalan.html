@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Surat Jalan {{ d.no_resi }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/surat_jalan.css') }}">
+</head>
+<body>
+<h2>SURAT JALAN</h2>
+<p class="c">No. Resi: <b>{{ d.no_resi }}</b> &nbsp;|&nbsp; Tanggal: {{ tgl }}</p>
+<table>
+  <tr><th width="28%">Pengirim</th><td>{{ d.nama_pengirim }}</td></tr>
+  <tr><th>Penerima</th><td>{{ d.nama_penerima }}</td></tr>
+  <tr><th>Alamat tujuan</th><td>{{ d.alamat_tujuan }}</td></tr>
+  <tr><th>Deskripsi barang</th><td>{{ d.deskripsi_barang }}</td></tr>
+  <tr><th>Rute</th><td>{{ d.kota_asal or '-' }} &rarr; {{ d.kota_tujuan or '-' }}{% if est %} ({{ est.jarak|int }} km){% endif %}</td></tr>
+  {% if est %}<tr><th>Layanan / estimasi</th><td>{{ est.layanan }} &bull; {{ est.hari }} hari &bull; tiba &plusmn; {{ est.tiba }}</td></tr>{% endif %}
+  <tr><th>Berat</th><td>{{ d.berat_kg }} kg</td></tr>
+  <tr><th>Kurir</th><td>{{ d.kurir or '-' }}</td></tr>
+</table>
+<div class="tt">
+  <div>Pengirim<br><br><br><br>(..............)</div>
+  <div>Kurir<br><br><br><br>(..............)</div>
+  <div>Penerima<br><br><br><br>(..............)</div>
+</div>
+<p class="c"><button onclick="window.print()">Cetak</button></p>
+</body>
+</html>

@@ -1,0 +1,39 @@
+{% extends 'layout.html' %}
+{% block judul %}Perbarui Status{% endblock %}
+{% block isi %}
+<a class="kembali" href="{{ url_for('pengiriman.detail', resi=d.no_resi) }}">← Detail {{ d.no_resi }}</a>
+<h2>Perbarui Status {{ d.no_resi }}</h2>
+<div class="kartu kartu-form">
+  <form method="post" enctype="multipart/form-data">
+    <p class="kecil ringkas">Penerima: <b>{{ d.nama_penerima }}</b> &bull; {{ d.alamat_tujuan }}
+      {% if est %}<br>Rute: {{ rute_teks(d) }} ({{ est.jarak|int }} km) &bull; Estimasi tiba ± {{ est.tiba }}{% endif %}
+      <br>Status saat ini: <span class="tag {{ d.status_terakhir.split()[0] }}">{{ d.status_terakhir }}</span></p>
+
+    {% set saran_status = status_berikut(d.status_terakhir) %}
+    <fieldset class="pilihan-status"><legend>Status baru</legend>
+      {% for s in STATUS_LIST %}
+      <label class="pil"><input type="radio" name="status" value="{{ s }}" {{ 'checked' if s == saran_status }}><span class="tag {{ s.split()[0] }}">{{ s }}</span></label>
+      {% endfor %}
+    </fieldset>
+    <p class="kecil saran">Disarankan: <b>{{ saran_status }}</b> (langkah berikutnya).</p>
+
+    <label for="lokasi">Lokasi *</label>
+    <input id="lokasi" name="lokasi" placeholder="Contoh: Hub transit Semarang" required autocomplete="off">
+    {% if saran %}<div class="saran-lokasi" aria-label="Saran lokasi">{% for k in saran %}<button type="button" class="chip-btn" data-lokasi="{{ k }}">📍 {{ k }}</button>{% endfor %}</div>{% endif %}
+
+    <label for="catatan">Catatan (opsional)</label><textarea id="catatan" name="catatan" rows="2" placeholder="Contoh: dititipkan ke satpam"></textarea>
+    <div id="bukti" hidden>
+      <div class="info-bukti">Status <b>Terkirim</b> tidak dapat diubah lagi. Isi nama penerima atau unggah foto sebagai bukti.</div>
+      <label for="nama_aktual">Nama penerima sebenarnya</label><input id="nama_aktual" name="nama_penerima_aktual" value="{{ d.nama_penerima }}">
+      <label for="foto">Foto bukti serah terima</label>
+      <input id="foto" type="file" name="foto" accept="image/*" capture="environment">
+      <img id="pratinjau" class="bukti-foto" alt="Pratinjau foto bukti" hidden>
+    </div>
+    <div class="tombol-baris">
+      <button class="btn aksen">Simpan status</button>
+      <a class="btn o" href="{{ url_for('pengiriman.detail', resi=d.no_resi) }}">Batal</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+{% block skrip %}<script src="{{ url_for('static', filename='js/status_form.js') }}"></script>{% endblock %}

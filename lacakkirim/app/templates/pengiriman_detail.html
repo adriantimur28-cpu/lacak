@@ -1,0 +1,59 @@
+{% extends 'layout.html' %}
+{% block judul %}Detail{% endblock %}
+{% block isi %}
+{% from '_komponen.html' import rute_visual, stepper %}
+<a class="kembali" href="{{ url_for('dashboard.index') if sesi.peran == 'kurir' else url_for('pengiriman.daftar') }}">← {{ 'Tugas saya' if sesi.peran == 'kurir' else 'Daftar pengiriman' }}</a>
+<div class="judul-bar"><h2 class="m-0">Pengiriman {{ d.no_resi }}</h2>
+  <span class="tag {{ d.status_terakhir.split()[0] }}">{{ d.status_terakhir }}</span></div>
+{{ stepper(persen, d.status_terakhir, ALUR) }}
+{{ rute_visual(est, persen) }}
+<div class="kartu">
+  {% if telat %}<p class="mt-0 telat">⏰ Terlambat ({{ hitung_hari(d.tgl_dibuat) }} hari sejak dibuat)</p>{% endif %}
+  <div class="tbl"><table>
+    <tr><th width="30%">Pengirim</th><td>{{ d.nama_pengirim }}</td></tr>
+    <tr><th>Penerima</th><td>{{ d.nama_penerima }}</td></tr>
+    <tr><th>HP penerima</th><td>{{ d.no_hp_penerima or '-' }}</td></tr>
+    <tr><th>Alamat tujuan</th><td>{{ d.alamat_tujuan }}</td></tr>
+    <tr><th>Rute</th><td>{{ rute_teks(d) }}{% if est %} ({{ est.jarak|int }} km){% endif %}</td></tr>
+    <tr><th>Barang</th><td>{{ d.deskripsi_barang }} ({{ d.berat_kg }} kg)</td></tr>
+    <tr><th>Kurir</th><td>{{ d.kurir or '-' }}</td></tr>
+    <tr><th>Dibuat</th><td>{{ d.tgl_dibuat }}</td></tr>
+  </table></div><br>
+  <div class="noprint tombol-baris">
+    {% if d.status_terakhir != 'Terkirim' and sesi.peran in ('admin','kurir') %}
+      <a class="btn aksen" href="{{ url_for('pengiriman.ubah_status', resi=d.no_resi) }}">Perbarui Status</a>
+    {% endif %}
+    <a class="btn wa" href="{{ wa }}" target="_blank" rel="noopener">💬 Kirim ke WhatsApp</a>
+    {% if sesi.peran == 'admin' %}<a class="btn o" href="{{ url_for('pengiriman.ubah', resi=d.no_resi) }}">Ubah</a>{% endif %}
+    {% if sesi.peran in ('admin','manajer') %}<a class="btn o" href="{{ url_for('pengiriman.surat_jalan', resi=d.no_resi) }}" target="_blank">Surat Jalan</a>{% endif %}
+    {% if sesi.peran == 'admin' %}
+    <form method="post" action="{{ url_for('pengiriman.hapus', resi=d.no_resi) }}" class="inline"
+          onsubmit="return confirm('Hapus {{ d.no_resi }} beserta seluruh riwayatnya? Tindakan ini tidak dapat dibatalkan.')">
+      <button class="btn m">Hapus</button>
+    </form>
+    {% endif %}
+  </div>
+  {% if lokal_saja %}
+  <p class="kecil noprint">⚠️ Link di pesan WhatsApp memakai alamat lokal, jadi hanya bisa dibuka di Wi-Fi yang sama.
+    Agar bisa dibuka pelanggan di luar, jalankan dengan alamat publik (lihat README: PUBLIC_URL).</p>
+  {% endif %}
+</div>
+
+<div class="kartu">
+  <h3 class="mt-0">Riwayat status</h3>
+  <div class="garis">
+    {% for s in riwayat %}
+    <div class="t"><b>{{ s.status }}</b> &ndash; {{ s.lokasi }}<br>
+      <span class="kecil">{{ s.waktu }} &bull; oleh {{ s.pencatat or '-' }}{% if s.catatan %} &bull; {{ s.catatan }}{% endif %}</span></div>
+    {% endfor %}
+  </div>
+</div>
+
+{% if bukti %}
+<div class="kartu">
+  <h3 class="mt-0">Bukti serah terima</h3>
+  <p>Diterima oleh: {{ bukti.nama_penerima_aktual or '-' }} ({{ bukti.waktu_serah }})</p>
+  {% if bukti.berkas_foto %}<img src="{{ url_for('pengiriman.berkas', nama=bukti.berkas_foto) }}" class="bukti-foto" alt="Foto bukti">{% endif %}
+</div>
+{% endif %}
+{% endblock %}
